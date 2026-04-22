@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+
+{% block title %}Završetak kupovine - Fonify{% endblock %}
+
+{% block extra_css %}
+<style>
+    .checkout-container {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+
+    .checkout-form {
+        background-color: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .checkout-summary {
+        background-color: white;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        height: fit-content;
+        top: 20px;
+        position: sticky;
+    }
+
+    .checkout-form h2 {
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-section {
+        margin-bottom: 2rem;
+    }
+
+    .form-section h3 {
+        font-size: 1.1rem;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #ecf0f1;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #2c3e50;
+        font-weight: bold;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #bdc3c7;
+        border-radius: 0.25rem;
+        font-family: inherit;
+        font-size: 1rem;
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .payment-methods {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .payment-method {
+        padding: 1rem;
+        border: 2px solid #ecf0f1;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .payment-method:hover {
+        border-color: #3498db;
+        background-color: #f9f9f9;
+    }
+
+    .payment-method input[type="radio"] {
+        display: none;
+    }
+
+    .payment-method input[type="radio"]:checked + label {
+        color: #3498db;
+        font-weight: bold;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .summary-row.total {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: #27ae60;
+        border-bottom: 2px solid #27ae60;
+        margin-top: 1rem;
+    }
+
+    .summary-label {
+        color: #7f8c8d;
+    }
+
+    .summary-value {
+        color: #2c3e50;
+        font-weight: bold;
+    }
+
+    .order-item {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #ecf0f1;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .order-item:last-child {
+        border-bottom: none;
+    }
+
+    .order-item-name {
+        color: #2c3e50;
+    }
+
+    .order-item-price {
+        color: #27ae60;
+        font-weight: bold;
+    }
+
+    .checkout-button {
+        width: 100%;
+        padding: 1rem;
+        background-color: #27ae60;
+        color: white;
+        border: none;
+        border-radius: 0.25rem;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        margin-top: 1rem;
+    }
+
+    .checkout-button:hover {
+        background-color: #229954;
+    }
+
+    .back-button {
+        display: block;
+        margin-bottom: 1rem;
+        color: #3498db;
+        text-decoration: none;
+    }
+
+    .back-button:hover {
+        text-decoration: underline;
+    }
+
+    .success-message {
+        background-color: #d4edda;
+        color: #155724;
+        padding: 1rem;
+        border-radius: 0.25rem;
+        margin-bottom: 1rem;
+        display: none;
+    }
+
+    @media (max-width: 768px) {
+        .checkout-container {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-methods {
+            grid-template-columns: 1fr;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="/cart" class="back-button">← Nazad u korpu</a>
+
+<div class="checkout-container">
+    <form class="checkout-form" id="checkout-form" onsubmit="submitCheckout(event)">
+        <h2>Završetak kupovine</h2>
+
+        <div class="form-section">
+            <h3>Informacije o kupcu</h3>
+            
+            <div class="form-group">
+                <label for="name">Ime i prezime *</label>
+                <input type="text" id="name" name="name" required placeholder="Unesite vaše ime i prezime">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email adresa *</label>
+                <input type="email" id="email" name="email" required placeholder="primer@example.com">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="phone">Telefonski broj *</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="+381601234567">
+                </div>
+                <div class="form-group">
+                    <label for="city">Grad *</label>
+                    <input type="text" id="city" name="city" required placeholder="Beograd">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Adresa dostave</h3>
+            
+            <div class="form-group">
+                <label for="address">Ulica i broj *</label>
+                <input type="text" id="address" name="address" required placeholder="Ul. Cara Dušana 15">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="zip">Poštanski broj *</label>
+                    <input type="text" id="zip" name="zip" required placeholder="11000">
+                </div>
+                <div class="form-group">
+                    <label for="country">Država *</label>
+                    <input type="text" id="country" name="country" required value="Srbija">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Napomena (opciono)</label>
+                <textarea id="notes" name="notes" placeholder="Napomena za dostavljača..."></textarea>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>Metod plaćanja</h3>
+            
+            <div class="payment-methods">
+                <div class="payment-method">
+                    <input type="radio" id="card" name="payment" value="card" checked required>
+                    <label for="card">💳 Kreditna kartica</label>
+                </div>
+                <div class="payment-method">
+                    <input type="radio" id="transfer" name="payment" value="transfer" required>
+                    <label for="transfer">🏦 Direktan transfer</label>
+                </div>
+                <div class="payment-method">
+                    <input type="radio" id="cash" name="payment" value="cash" required>
+                    <label for="cash">💵 Plaćanje pouzećem</label>
+                </div>
+                <div class="payment-method">
+                    <input type="radio" id="crypto" name="payment" value="crypto" required>
+                    <label for="crypto">₿ Kriptovaluta</label>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="checkout-button">💳 Potvrdi narudžbinu</button>
+    </form>
+
+    <div class="checkout-summary">
+        <h3 style="margin-bottom: 1rem;">Rezime Narudžbine</h3>
+        
+        <div id="order-items" style="margin-bottom: 1.5rem;">
+            <!-- Stavke će biti učitane preko JavaScripta -->
+        </div>
+
+        <div class="summary-row">
+            <span class="summary-label">Subtotal:</span>
+            <span class="summary-value" id="order-subtotal">$0.00</span>
+        </div>
+
+        <div class="summary-row">
+            <span class="summary-label">Dostava:</span>
+            <span class="summary-value">BESPLATNA</span>
+        </div>
+
+        <div class="summary-row">
+            <span class="summary-label">Porez (10%):</span>
+            <span class="summary-value" id="order-tax">$0.00</span>
+        </div>
+
+        <div class="summary-row total">
+            <span>Ukupno za plaćanje:</span>
+            <span id="order-total">$0.00</span>
+        </div>
+
+        <div style="padding: 1rem; background-color: #ecf0f1; border-radius: 0.25rem; margin-top: 1rem; font-size: 0.875rem; color: #555;">
+            <p>✓ Sigurno plaćanje</p>
+            <p>✓ Besplatna dostava</p>
+            <p>✓ Garancija 24 meseca</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function loadCheckoutData() {
+        try {
+            const response = await fetch('/api/cart/view');
+            const data = await response.json();
+            
+            const itemsHtml = data.items.map(item => `
+                <div class="order-item">
+                    <div>
+                        <div class="order-item-name">${item.product_name}</div>
+                        <div style="color: #7f8c8d; font-size: 0.875rem;">${item.quantity}x @ $${item.price.toFixed(2)}</div>
+                    </div>
+                    <div class="order-item-price">$${(item.quantity * item.price).toFixed(2)}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('order-items').innerHTML = itemsHtml;
+            
+            const tax = data.total_price * 0.1;
+            const total = data.total_price + tax;
+            
+            document.getElementById('order-subtotal').textContent = `$${data.total_price.toFixed(2)}`;
+            document.getElementById('order-tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('order-total').textContent = `$${total.toFixed(2)}`;
+        } catch (error) {
+            console.error('Greška pri učitavanju podataka o narudžbini:', error);
+        }
+    }
+
+    async function submitCheckout(event) {
+        event.preventDefault();
+        
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        
+        try {
+            const response = await fetch(`/api/cart/checkout?customer_name=${encodeURIComponent(name)}&customer_email=${encodeURIComponent(email)}`, {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+                alert(`Narudžbina uspešno kreirana!\nID narudžbine: ${data.order_id}\nUkupno: ${data.total_amount.toFixed(2)} $`);
+                window.location.href = '/';
+            } else {
+                alert('Greška: ' + data.detail);
+            }
+        } catch (error) {
+            console.error('Greška pri završetku kupovine:', error);
+            alert('Došlo je do greške pri završetku kupovine');
+        }
+    }
+
+    // Load data on page load
+    loadCheckoutData();
+</script>
+{% endblock %}

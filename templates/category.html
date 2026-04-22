@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Kategorija: {{ category }} - Fonify{% endblock %}
+
+{% block extra_css %}
+<style>
+    .category-header {
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background-color: white;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .category-header h1 {
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .category-header p {
+        color: #7f8c8d;
+    }
+
+    .filter-section {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 0.75rem 1.5rem;
+        background-color: #ecf0f1;
+        color: #2c3e50;
+        text-decoration: none;
+        border-radius: 0.25rem;
+        border: 2px solid #bdc3c7;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .filter-btn:hover {
+        background-color: #3498db;
+        color: white;
+        border-color: #3498db;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .product-card {
+        background-color: white;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        overflow: hidden;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    .product-image {
+        width: 100%;
+        height: 200px;
+        background-color: #ecf0f1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+    }
+
+    .product-info {
+        padding: 1.5rem;
+    }
+
+    .product-category {
+        color: #7f8c8d;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    .product-name {
+        font-size: 1.25rem;
+        margin-bottom: 0.5rem;
+        color: #2c3e50;
+    }
+
+    .product-description {
+        color: #7f8c8d;
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+        line-height: 1.4;
+    }
+
+    .product-price {
+        font-size: 1.5rem;
+        color: #27ae60;
+        font-weight: bold;
+        margin-bottom: 1rem;
+    }
+
+    .product-stock {
+        font-size: 0.875rem;
+        color: #7f8c8d;
+        margin-bottom: 1rem;
+    }
+
+    .product-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .product-actions a,
+    .product-actions button {
+        flex: 1;
+    }
+
+    .no-products {
+        text-align: center;
+        padding: 2rem;
+        color: #7f8c8d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="/" style="color: #3498db; text-decoration: none; margin-bottom: 1rem; display: inline-block;">← Nazad na početnu</a>
+
+<div class="category-header">
+    <h1>{{ category }}</h1>
+    <p>Pronađite sve proizvode iz kategorije: {{ category }}</p>
+</div>
+
+<div class="filter-section">
+    <a href="/" class="filter-btn">Svi proizvodi</a>
+    {% for cat in categories %}
+        {% if cat == category %}
+        <span class="filter-btn" style="background-color: #3498db; color: white; border-color: #3498db;">{{ cat }}</span>
+        {% else %}
+        <a href="/category/{{ cat }}" class="filter-btn">{{ cat }}</a>
+        {% endif %}
+    {% endfor %}
+</div>
+
+{% if products %}
+<p style="color: #7f8c8d; margin-bottom: 1rem;">Pronađeno {{ products|length }} proizvoda</p>
+<div class="products-grid">
+    {% for product in products %}
+    <div class="product-card">
+        <div class="product-image">
+            {% if 'laptop' in product.image_url.lower() %}
+            💻
+            {% elif 'headphones' in product.image_url.lower() %}
+            🎧
+            {% elif 'phone' in product.image_url.lower() %}
+            📱
+            {% else %}
+            🖥️
+            {% endif %}
+        </div>
+        <div class="product-info">
+            <div class="product-category">{{ product.category }}</div>
+            <h3 class="product-name">{{ product.name }}</h3>
+            <p class="product-description">{{ product.description }}</p>
+            <div class="product-price">${{ "%.2f"|format(product.price) }}</div>
+            <div class="product-stock">
+                {% if product.stock > 0 %}
+                    <span style="color: #27ae60;">✓ Na zalihama ({{ product.stock }})</span>
+                {% else %}
+                    <span style="color: #e74c3c;">✗ Nema na zalihama</span>
+                {% endif %}
+            </div>
+            <div class="product-actions">
+                <a href="/product/{{ product.id }}" class="btn btn-primary">Detaljnije</a>
+                {% if product.stock > 0 %}
+                <button class="btn btn-success" onclick="addToCart({{ product.id }})">Dodaj u korpu</button>
+                {% else %}
+                <button class="btn" disabled style="background-color: #bdc3c7;">Nema na zalihama</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="no-products">
+    <p>Nema dostupnih proizvoda u ovoj kategoriji.</p>
+    <a href="/" class="btn btn-primary">Nazad na početnu</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function addToCart(productId) {
+        try {
+            const response = await fetch(`/api/cart/add?product_id=${productId}&quantity=1`, {
+                method: 'POST'
+            });
+            const data = await response.json();
+            
+            if (response.ok) {
+                alert('Proizvod dodat u korpu!');
+                updateCartCount();
+            } else {
+                alert('Greška: ' + data.detail);
+            }
+        } catch (error) {
+            console.error('Greška pri dodavanju u korpu:', error);
+            alert('Došlo je do greške');
+        }
+    }
+
+    async function updateCartCount() {
+        try {
+            const response = await fetch('/api/cart/view');
+            const data = await response.json();
+            const badge = document.getElementById('cart-count');
+            if (data.total_items > 0) {
+                badge.textContent = data.total_items;
+                badge.style.display = 'flex';
+            }
+        } catch (error) {
+            console.error('Greška pri ažuriranju broja stavki u korpi:', error);
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}Korpa - Fonify{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cart-header {
+        margin-bottom: 2rem;
+    }
+
+    .cart-header h1 {
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .cart-container {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 2rem;
+        margin: 2rem 0;
+    }
+
+    .cart-items {
+        background-color: white;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .cart-sidebar {
+        background-color: white;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        height: fit-content;
+        top: 20px;
+        position: sticky;
+    }
+
+    .cart-item {
+        display: grid;
+        grid-template-columns: 80px 1fr 100px 100px;
+        gap: 1rem;
+        padding: 1rem;
+        border-bottom: 1px solid #ecf0f1;
+        align-items: center;
+    }
+
+    .cart-item:last-child {
+        border-bottom: none;
+    }
+
+    .cart-item-image {
+        width: 80px;
+        height: 80px;
+        background-color: #ecf0f1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        border-radius: 0.25rem;
+    }
+
+    .cart-item-details h3 {
+        color: #2c3e50;
+        margin-bottom: 0.25rem;
+    }
+
+    .cart-item-details p {
+        color: #7f8c8d;
+        font-size: 0.875rem;
+    }
+
+    .cart-item-quantity {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .cart-item-quantity input {
+        width: 50px;
+        padding: 0.5rem;
+        border: 1px solid #bdc3c7;
+        border-radius: 0.25rem;
+        text-align: center;
+    }
+
+    .cart-item-price {
+        text-align: right;
+        font-weight: bold;
+        color: #27ae60;
+    }
+
+    .cart-item-remove {
+        text-align: right;
+    }
+
+    .cart-item-remove button {
+        background-color: #e74c3c;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    .cart-item-remove button:hover {
+        background-color: #c0392b;
+    }
+
+    .empty-cart {
+        text-align: center;
+        padding: 3rem;
+        color: #7f8c8d;
+    }
+
+    .empty-cart svg {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .summary-row.total {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: #27ae60;
+        border-bottom: 2px solid #27ae60;
+        margin-top: 1rem;
+        padding-bottom: 1rem;
+    }
+
+    .summary-label {
+        color: #7f8c8d;
+    }
+
+    .summary-value {
+        color: #2c3e50;
+        font-weight: bold;
+    }
+
+    .checkout-button {
+        width: 100%;
+        padding: 1rem;
+        background-color: #27ae60;
+        color: white;
+        border: none;
+        border-radius: 0.25rem;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        margin-top: 1rem;
+    }
+
+    .checkout-button:hover {
+        background-color: #229954;
+    }
+
+    .checkout-button:disabled {
+        background-color: #bdc3c7;
+        cursor: not-allowed;
+    }
+
+    .continue-shopping {
+        width: 100%;
+        padding: 1rem;
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 0.25rem;
+        text-decoration: none;
+        text-align: center;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        display: block;
+        margin-bottom: 1rem;
+    }
+
+    .continue-shopping:hover {
+        background-color: #2980b9;
+    }
+
+    @media (max-width: 768px) {
+        .cart-container {
+            grid-template-columns: 1fr;
+        }
+
+        .cart-item {
+            grid-template-columns: 60px 1fr;
+        }
+
+        .cart-item-quantity,
+        .cart-item-price,
+        .cart-item-remove {
+            grid-column: 2;
+            margin-top: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cart-header">
+    <h1>🛒 Vaša Korpa</h1>
+</div>
+
+<div class="cart-container">
+    <div class="cart-items">
+        <div id="cart-content">
+            <div class="empty-cart">
+                <div>🛒</div>
+                <p>Vaša korpa je prazna</p>
+                <a href="/" class="btn btn-primary" style="margin-top: 1rem;">Nastavi kupovinu</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="cart-sidebar">
+        <h3 style="margin-bottom: 1rem;">Rezime Narudžbine</h3>
+        
+        <div class="summary-row">
+            <span class="summary-label">Subtotal:</span>
+            <span class="summary-value" id="subtotal">$0.00</span>
+        </div>
+
+        <div class="summary-row">
+            <span class="summary-label">Dostava:</span>
+            <span class="summary-value">BESPLATNA</span>
+        </div>
+
+        <div class="summary-row">
+            <span class="summary-label">Porez:</span>
+            <span class="summary-value" id="tax">$0.00</span>
+        </div>
+
+        <div class="summary-row total">
+            <span>Ukupno:</span>
+            <span id="total">$0.00</span>
+        </div>
+
+        <a href="/" class="continue-shopping">Nastavi kupovinu</a>
+        <button class="checkout-button" id="checkout-btn" onclick="goToCheckout()" disabled>Nastavi na Plaćanje</button>
+        <button class="btn btn-danger" onclick="clearCart()" style="width: 100%; margin-top: 0.5rem;">Očisti korpu</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function loadCart() {
+        try {
+            const response = await fetch('/api/cart/view');
+            const data = await response.json();
+            
+            const cartContent = document.getElementById('cart-content');
+            
+            if (data.total_items === 0) {
+                cartContent.innerHTML = `
+                    <div class="empty-cart">
+                        <div>🛒</div>
+                        <p>Vaša korpa je prazna</p>
+                        <a href="/" class="btn btn-primary" style="margin-top: 1rem;">Nastavi kupovinu</a>
+                    </div>
+                `;
+                document.getElementById('checkout-btn').disabled = true;
+                updateSummary(0);
+            } else {
+                let html = '';
+                data.items.forEach(item => {
+                    html += `
+                        <div class="cart-item">
+                            <div class="cart-item-image">
+                                ${getProductIcon(item.product_name)}
+                            </div>
+                            <div class="cart-item-details">
+                                <h3>${item.product_name}</h3>
+                                <p>$${item.price.toFixed(2)}</p>
+                            </div>
+                            <div class="cart-item-quantity">
+                                <span>${item.quantity}x</span>
+                            </div>
+                            <div class="cart-item-price">
+                                $${(item.quantity * item.price).toFixed(2)}
+                            </div>
+                            <div class="cart-item-remove">
+                                <button onclick="removeFromCart(${item.product_id})">Ukloni</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                cartContent.innerHTML = html;
+                document.getElementById('checkout-btn').disabled = false;
+                updateSummary(data.total_price);
+            }
+        } catch (error) {
+            console.error('Greška pri učitavanju korpe:', error);
+        }
+    }
+
+    function getProductIcon(productName) {
+        if (productName.toLowerCase().includes('laptop')) return '💻';
+        if (productName.toLowerCase().includes('slušalice') || productName.toLowerCase().includes('headphones')) return '🎧';
+        if (productName.toLowerCase().includes('phone')) return '📱';
+        return '🖥️';
+    }
+
+    function updateSummary(subtotal) {
+        const tax = subtotal * 0.1; // 10% porez
+        const total = subtotal + tax;
+        
+        document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+        document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+        document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+    }
+
+    async function removeFromCart(productId) {
+        try {
+            await fetch(`/api/cart/remove/${productId}`, {
+                method: 'DELETE'
+            });
+            loadCart();
+            updateCartCount();
+        } catch (error) {
+            console.error('Greška pri uklanjanju iz korpe:', error);
+        }
+    }
+
+    async function clearCart() {
+        if (confirm('Jeste li sigurni da želite da očistite korpu?')) {
+            try {
+                await fetch('/api/cart/clear', {
+                    method: 'POST'
+                });
+                loadCart();
+                updateCartCount();
+            } catch (error) {
+                console.error('Greška pri brisanju korpe:', error);
+            }
+        }
+    }
+
+    function goToCheckout() {
+        window.location.href = '/checkout';
+    }
+
+    async function updateCartCount() {
+        try {
+            const response = await fetch('/api/cart/view');
+            const data = await response.json();
+            const badge = document.getElementById('cart-count');
+            if (data.total_items > 0) {
+                badge.textContent = data.total_items;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        } catch (error) {
+            console.error('Greška pri ažuriranju broja stavki u korpi:', error);
+        }
+    }
+
+    // Load cart on page load
+    loadCart();
+</script>
+{% endblock %}

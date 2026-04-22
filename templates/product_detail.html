@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Fonify{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-detail {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        margin: 2rem 0;
+        padding: 2rem;
+        background-color: white;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .product-image-large {
+        width: 100%;
+        height: 400px;
+        background-color: #ecf0f1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 6rem;
+        border-radius: 0.5rem;
+    }
+
+    .product-details h1 {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        color: #2c3e50;
+    }
+
+    .product-meta {
+        margin-bottom: 1rem;
+    }
+
+    .product-category {
+        color: #7f8c8d;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+    }
+
+    .product-price-large {
+        font-size: 2rem;
+        color: #27ae60;
+        font-weight: bold;
+        margin: 1rem 0;
+    }
+
+    .product-rating {
+        color: #f39c12;
+        margin: 1rem 0;
+    }
+
+    .product-description-full {
+        color: #555;
+        line-height: 1.6;
+        margin: 1.5rem 0;
+        font-size: 1.1rem;
+    }
+
+    .product-specifications {
+        margin: 2rem 0;
+        padding: 1rem;
+        background-color: #f9f9f9;
+        border-left: 4px solid #3498db;
+    }
+
+    .product-specifications h3 {
+        margin-bottom: 1rem;
+    }
+
+    .specification {
+        margin: 0.5rem 0;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .specification-label {
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .specification-value {
+        color: #7f8c8d;
+    }
+
+    .stock-status {
+        padding: 1rem;
+        margin: 1rem 0;
+        border-radius: 0.5rem;
+    }
+
+    .stock-status.in-stock {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .stock-status.out-of-stock {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .quantity-selector {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        margin: 1rem 0;
+    }
+
+    .quantity-selector input {
+        width: 80px;
+        padding: 0.5rem;
+        border: 1px solid #bdc3c7;
+        border-radius: 0.25rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin: 2rem 0;
+    }
+
+    .action-buttons .btn {
+        flex: 1;
+        padding: 1rem;
+        font-size: 1.1rem;
+    }
+
+    .back-link {
+        color: #3498db;
+        text-decoration: none;
+        margin-bottom: 1rem;
+        display: inline-block;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .product-detail {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="/" class="back-link">← Nazad na listu proizvoda</a>
+
+<div class="product-detail">
+    <div>
+        <div class="product-image-large">
+            {% if 'laptop' in product.image_url.lower() %}
+            💻
+            {% elif 'headphones' in product.image_url.lower() %}
+            🎧
+            {% elif 'phone' in product.image_url.lower() %}
+            📱
+            {% else %}
+            🖥️
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="product-details">
+        <div class="product-category">{{ product.category }}</div>
+        <h1>{{ product.name }}</h1>
+        
+        <div class="product-rating">
+            ⭐⭐⭐⭐⭐ (Procena kupaca)
+        </div>
+
+        <div class="product-price-large">${{ "%.2f"|format(product.price) }}</div>
+
+        <div class="product-description-full">
+            {{ product.description }}
+        </div>
+
+        <div class="product-specifications">
+            <h3>Karakteristike</h3>
+            <div class="specification">
+                <span class="specification-label">Kategorija:</span>
+                <span class="specification-value">{{ product.category }}</span>
+            </div>
+            <div class="specification">
+                <span class="specification-label">Dostupnost:</span>
+                <span class="specification-value">{{ product.stock }} komada na zalihama</span>
+            </div>
+            <div class="specification">
+                <span class="specification-label">Garancija:</span>
+                <span class="specification-value">24 meseca</span>
+            </div>
+            <div class="specification">
+                <span class="specification-label">Dostava:</span>
+                <span class="specification-value">Besplatna dostava</span>
+            </div>
+        </div>
+
+        {% if product.stock > 0 %}
+        <div class="stock-status in-stock">
+            ✓ Dostupno - {{ product.stock }} komada na zalihama
+        </div>
+
+        <div class="quantity-selector">
+            <label for="quantity">Količina:</label>
+            <input type="number" id="quantity" value="1">
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-success" onclick="addToCartWithQuantity({{ product.id }})">🛒 Dodaj u korpu</button>
+            <button class="btn btn-primary" onclick="buyNow({{ product.id }})">💳 Kupi odmah</button>
+        </div>
+        {% else %}
+        <div class="stock-status out-of-stock">
+            ✗ Nema na zalihama
+        </div>
+        <button class="btn" disabled style="width: 100%; background-color: #bdc3c7;">Nema na zalihama</button>
+        {% endif %}
+
+        <div style="margin-top: 2rem; padding: 1rem; background-color: #ecf0f1; border-radius: 0.5rem;">
+            <h3 style="margin-bottom: 0.5rem;">Informacije o dostavi</h3>
+            <ul style="list-style: none; color: #555; line-height: 1.8;">
+                <li>✓ Besplatna dostava u celoj zemlji</li>
+                <li>✓ Dostava u roku od 2-3 radna dana</li>
+                <li>✓ Vraćanje robe u roku od 30 dana</li>
+                <li>✓ 24/7 Korisničko uputstvo</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function addToCartWithQuantity(productId) {
+        const quantity = parseInt(document.getElementById('quantity').value);
+
+        try {
+            const response = await fetch(`/api/cart/add?product_id=${productId}&quantity=${quantity}`, {
+                method: 'POST'
+            });
+            const data = await response.json();
+            
+            if (response.ok) {
+                alert('Proizvod dodat u korpu!');
+                updateCartCount();
+            } else {
+                alert('Greška: ' + data.detail);
+            }
+        } catch (error) {
+            console.error('Greška pri dodavanju u korpu:', error);
+            alert('Došlo je do greške');
+        }
+    }
+
+    function buyNow(productId) {
+        addToCartWithQuantity(productId);
+        setTimeout(() => {
+            window.location.href = '/checkout';
+        }, 500);
+    }
+
+    async function updateCartCount() {
+        try {
+            const response = await fetch('/api/cart/view');
+            const data = await response.json();
+            const badge = document.getElementById('cart-count');
+            if (data.total_items > 0) {
+                badge.textContent = data.total_items;
+                badge.style.display = 'flex';
+            }
+        } catch (error) {
+            console.error('Greška pri ažuriranju broja stavki u korpi:', error);
+        }
+    }
+</script>
+{% endblock %}

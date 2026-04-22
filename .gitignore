@@ -1,0 +1,78 @@
+# Byte-compiled / caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables
+.env
+.env.*
+.env.local
+
+# Python tool caches
+.pytest_cache/
+.coverage
+.coverage.*
+.cache/
+nosetests.xml
+coverage.xml
+*.log
+.mypy_cache/
+.dmypy.json
+.pyre/
+
+# IDEs / editors
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Static/uploads (optional)
+media/
+uploads/
+
+# Database files
+*.sqlite3
+
+# Node
+node_modules/
+
+# Misc
+*.egg
+*.egg-info
+
+# Lock files (if you prefer not to commit)
+Pipfile.lock
+poetry.lock
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Ensure gitignore itself is tracked
+!.gitignore
