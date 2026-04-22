@@ -1,4 +1,4 @@
-# PC Equipment Shop
+# Fonify
 
 Jednostavna e-commerce aplikacija sa FastAPI i Jinja2.
 
