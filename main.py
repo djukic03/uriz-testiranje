@@ -82,7 +82,7 @@ def get_categories():
 
 def update_product_stock(product_id: int, quantity: int) -> bool:
     product = get_product_by_id(product_id)
-    if product and product.stock >= quantity:
+    if product:
         product.stock -= quantity
         return True
     return False
